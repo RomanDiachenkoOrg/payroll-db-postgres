@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acme Payroll Console</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+  <header class="topbar" id="topbar" hidden>
+    <a class="brand" href="#/dashboard">Acme Payroll</a>
+    <nav id="main-nav" aria-label="Main navigation"></nav>
+    <div class="user-box">
+      <span id="current-user"></span>
+      <button type="button" id="logout-button" class="link-button">Log out</button>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <p class="muted">Loading&hellip;</p>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Please confirm</h2>
+      <p id="confirm-message"></p>
+      <div class="form-actions">
+        <button value="cancel" type="submit" class="secondary">Cancel</button>
+        <button value="ok" type="submit" id="confirm-ok" class="danger">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
