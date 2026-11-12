@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build database image
+        run: docker compose build db
+
+      - name: Start database and apply migrations
+        run: docker compose up -d db api web
+
+      - name: Show migration log
+        if: always()
+        run: docker compose logs flyway
+
+      - name: Run pgTAP tests
+        run: docker compose --profile test run --rm tests
+
+      - name: Smoke test API and console
+        run: |
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/ > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:8080/ | grep -q "Acme Payroll"
+          TOKEN=$(curl -sf -X POST http://localhost:8080/api/rpc/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"admin@acme.test","password":"Passw0rd!"}' | jq -r .token)
+          curl -sf http://localhost:8080/api/pay_runs -H "Authorization: Bearer $TOKEN" | jq -e 'length == 3'
+          curl -sf http://localhost:8080/api/rpc/dashboard -H "Authorization: Bearer $TOKEN" | jq -e '.headcount > 0'
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
