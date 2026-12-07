@@ -7,3 +7,6 @@ Thumbs.db
 node_modules/
 *.bak
 pgdata/
+
+# qualinaut: local state and secrets
+.qlt/
